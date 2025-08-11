@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Happy Birthday, My Love ❤️</title>
+<meta name="theme-color" content="#1c1b27" />
+<style>
+:root{
+  --pink:#ff6fa5;
+  --pink-soft:#ffbae2;
+  --gold:#ffd85d;
+  --bomb:#3a3a3a;
+  --sky1:#0d0c12;
+  --sky2:#261327;
+  --cream:#fff9f3;
+  --heart-size:24px;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#1c1b27;color:var(--cream);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden}
+button{font:inherit}
+
+/* ====== SCREENS ====== */
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2rem;transition:opacity .6s ease;opacity:0;pointer-events:none}
+#startScreen{opacity:1;pointer-events:auto;background:linear-gradient(180deg,#1c1b27 0%,#1a1420 100%)}
+#gameScreen{background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 100%)}
+#finalScreen{background:linear-gradient(180deg,#0e0812 0%,#143d2d 100%)}
+#failScreen{background:linear-gradient(180deg,#240e1b 0%,#2a0f1e 100%)}
+
+/* ====== INTRO ====== */
+.title{font-size:clamp(1.8rem,6vw,3rem);font-weight:800;color:var(--pink-soft);text-shadow:0 0 10px #ff579c}
+#startBtn{padding:.9rem 2.2rem;border:none;border-radius:40px;background:var(--pink);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 8px 18px rgba(0,0,0,.3);animation:pulse 2.2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.float-heart{position:absolute;width:var(--heart-size);height:var(--heart-size);background:var(--pink);transform:rotate(45deg);animation:floatUp linear infinite;border-radius:5px 5px 0 0;opacity:.9}
+.float-heart::before,.float-heart::after{content:"";position:absolute;width:var(--heart-size);height:var(--heart-size);background:inherit;border-radius:50%}
+.float-heart::before{left:-50%}
+.float-heart::after{top:-50%}
+@keyframes floatUp{0%{opacity:0;transform:translateY(0) rotate(45deg)}10%{opacity:.9}100%{opacity:0;transform:translateY(-120vh) rotate(45deg)}}
+
+/* ====== GAME ====== */
+#hud{position:absolute;top:10px;left:0;right:0;display:flex;gap:.8rem;justify-content:space-around;text-shadow:0 0 6px #000}
+.hchip{padding:.3rem .6rem;background:rgba(0,0,0,.3);border-radius:999px;font-weight:700}
+#timer{color:#ffe680}
+#lives{color:#ff889f}
+#score{color:#9fe9ff}
+
+#playArea{position:relative;width:100%;height:100%}
+
+.faller{position:absolute;width:26px;height:26px;transform:rotate(45deg)}
+.heart{background:var(--pink)}
+.gHeart{background:linear-gradient(135deg,#ffe082 0%,#ffc107 100%);box-shadow:0 0 10px rgba(255,208,0,.6)}
+.bomb{background:var(--bomb)}
+.faller::before,.faller::after{content:"";position:absolute;width:26px;height:26px;background:inherit;border-radius:50%}
+.faller::before{left:-50%}
+.faller::after{top:-50%}
+
+/* bucket (SVG + fill) */
+#bucket{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(22vw,120px);pointer-events:none;user-select:none}
+#bucket svg{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+#bucket .fill{position:absolute;left:16%;bottom:12%;width:68%;height:0;background:var(--pink);opacity:.92;border-bottom-left-radius:10px;border-bottom-right-radius:10px;transition:height .22s ease;z-index:0}
+
+/* ====== CARDS ====== */
+.card{background:rgba(0,0,0,.45);padding:2rem 1.2rem;border-radius:16px;max-width:720px;margin:0 1rem;text-align:center;backdrop-filter:blur(4px)}
+h1{font-size:clamp(2rem,7vw,3rem);margin:0 0 .8rem;color:var(--pink-soft);text-shadow:0 0 10px #ff579c}
+p{line-height:1.6}
+
+#retry,#playAgain{background:var(--pink);border:none;color:#fff;font-weight:700;padding:.7rem 1.6rem;border-radius:32px;cursor:pointer;box-shadow:0 8px 18px rgba(0,0,0,.3)}
+#share{background:#6be3ff;border:none;color:#091016;font-weight:800;padding:.7rem 1.6rem;border-radius:32px;cursor:pointer;box-shadow:0 8px 18px rgba(0,0,0,.3)}
+
+/* Cute inline “ghibli-ish” SVG illustration area */
+#coupleWrap{width:min(92vw,520px);margin:1rem auto 0;border-radius:14px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+
+/* ====== CONFETTI CANVAS ====== */
+#confetti-holder{position:fixed;inset:0;pointer-events:none}
+
+/* utility */
+.hide{opacity:0;pointer-events:none}
+.show{opacity:1;pointer-events:auto}
+.small{font-size:.95rem;color:#dcd7d7}
+kbd{padding:.1rem .4rem;border-radius:6px;background:#2b2331;border:1px solid #3a2f41}
+</style>
+</head>
+<body>
+
+<!-- ========== START ========== -->
+<section id="startScreen" class="screen show" aria-label="Start screen">
+  <div class="title">Tap to start the magic ✨</div>
+  <button id="startBtn" aria-label="Start the game">Start 💖</button>
+  <div class="small">Move the bucket with your finger. Catch hearts, avoid bombs. Beat the timer!</div>
+</section>
+
+<!-- ========== GAME ========== -->
+<section id="gameScreen" class="screen" aria-label="Game screen">
+  <div id="hud" aria-live="polite">
+    <div class="hchip">⏳ <span id="timer">30</span>s</div>
+    <div class="hchip">❤️ <span id="lives">3</span></div>
+    <div class="hchip">💖 <span id="score">0</span>/<span id="target">20</span></div>
+  </div>
+  <div id="playArea"></div>
+
+  <!-- SVG bucket + rising fill -->
+  <div id="bucket" aria-hidden="true">
+    <div class="fill"></div>
+    <svg viewBox="0 0 200 160" aria-hidden="true">
+      <!-- rim -->
+      <ellipse cx="100" cy="28" rx="70" ry="18" fill="#eac7d7"/>
+      <ellipse cx="100" cy="30" rx="70" ry="18" fill="#b34d74"/>
+      <!-- bucket body -->
+      <path d="M40,30 L60,150 Q100,160 140,150 L160,30 Q100,55 40,30 Z"
+            fill="#d46894" />
+      <path d="M50,38 L64,146 Q100,154 136,146 L150,38 Q100,58 50,38 Z"
+            fill="#a93f6f"/>
+      <!-- shine -->
+      <path d="M60,60 Q68,100 62,130" stroke="#ffd8e8" stroke-width="6" stroke-linecap="round" fill="none" opacity=".6"/>
+      <!-- top rim highlight -->
+      <ellipse cx="100" cy="28" rx="65" ry="14" fill="#f7d7e6" opacity=".7"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ========== SUCCESS CARD ========== -->
+<section id="finalScreen" class="screen" aria-label="Birthday card">
+  <div class="card">
+    <h1>Happy Birthday, My Love ❤️</h1>
+    <p>
+      Every heart you caught is a little moment I treasure with you.<br>
+      Thank you for filling my world — and that tiny bucket — with joy. <br>
+      Here’s to today, and to every adventure we’ll share next. 💕
+    </p>
+
+    <!-- simple “ghibli-ish” vector scene: two on a bench in a park -->
+    <div id="coupleWrap" role="img" aria-label="Cute couple sitting together in a park at sunset">
+      <svg viewBox="0 0 900 520" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+        <!-- sky -->
+        <defs>
+          <linearGradient id="grad" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stop-color="#ffb6c1"/>
+            <stop offset="50%" stop-color="#ffd59e"/>
+            <stop offset="100%" stop-color="#8fd3a8"/>
+          </linearGradient>
+          <filter id="blur2" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="2"/>
+          </filter>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#grad)"/>
+        <!-- distant hills -->
+        <ellipse cx="200" cy="420" rx="280" ry="120" fill="#82b890" opacity=".65"/>
+        <ellipse cx="700" cy="430" rx="340" ry="140" fill="#6aa578" opacity=".6"/>
+        <!-- trees -->
+        <g filter="url(#blur2)" opacity=".85">
+          <circle cx="140" cy="320" r="60" fill="#3f7b57"/>
+          <rect x="133" y="320" width="14" height="90" fill="#3a4a39"/>
+          <circle cx="770" cy="300" r="70" fill="#3f7b57"/>
+          <rect x="763" y="300" width="14" height="100" fill="#3a4a39"/>
+        </g>
+        <!-- bench -->
+        <g transform="translate(300,350)">
+          <rect x="0" y="40" width="300" height="20" fill="#603f2b"/>
+          <rect x="0" y="0" width="300" height="35" fill="#7a5238"/>
+          <rect x="10" y="60" width="12" height="60" fill="#603f2b"/>
+          <rect x="278" y="60" width="12" height="60" fill="#603f2b"/>
+        </g>
+        <!-- couple silhouettes -->
+        <g transform="translate(390,305)" fill="#2b1d2a">
+          <!-- person 1 -->
+          <circle cx="30" cy="25" r="20"/>
+          <path d="M12,60 Q30,40 48,60 L50,110 L10,110 Z"/>
+          <!-- person 2 -->
+          <circle cx="88" cy="25" r="20"/>
+          <path d="M70,60 Q88,40 106,60 L108,110 L68,110 Z"/>
+          <!-- hands -->
+          <rect x="48" y="70" width="22" height="10" rx="5" />
+        </g>
+        <!-- little floating hearts -->
+        <g opacity=".9">
+          <g transform="translate(470,250) rotate(12)">
+            <rect width="18" height="18" fill="#ff6fa5" transform="rotate(45,9,9)" rx="3"/>
+            <circle cx="5" cy="9" r="9" fill="#ff6fa5"/>
+            <circle cx="13" cy="5" r="9" fill="#ff6fa5"/>
+          </g>
+          <g transform="translate(520,210) rotate(-8)" opacity=".8">
+            <rect width="14" height="14" fill="#ff6fa5" transform="rotate(45,7,7)" rx="3"/>
+            <circle cx="4" cy="7" r="7" fill="#ff6fa5"/>
+            <circle cx="10" cy="4" r="7" fill="#ff6fa5"/>
+          </g>
+        </g>
+        <!-- foreground grass -->
+        <rect y="470" width="100%" height="50" fill="#2f6b4a"/>
+      </svg>
+    </div>
+
+    <p class="small">You can share this page as a single link. <button id="playAgain">Play again</button> <button id="share">Share</button></p>
+  </div>
+</section>
+
+<!-- ========== FAIL SCREEN ========== -->
+<section id="failScreen" class="screen" aria-label="Try again screen">
+  <div class="card">
+    <h1>So close! 😲</h1>
+    <p>Some hearts got away this time. Want to try again?</p>
+    <button id="retry">Play Again</button>
+    <p class="small">Tip: golden hearts are worth more, but beware the bombs!</p>
+  </div>
+</section>
+
+<canvas id="confetti-holder"></canvas>
+
+<!-- Background music (plays after first tap) -->
+<audio id="bgMusic"
+  src="https://cdn.pixabay.com/download/audio/2023/05/26/audio_1bf45cdc56.mp3?filename=romantic-story-146799.mp3"
+  preload="auto" loop></audio>
+
+<!-- Confetti -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<script>
+/* ========== UTIL ========== */
+const qs = s=>document.querySelector(s), $$ = s=>[...document.querySelectorAll(s)];
+
+const STATE = { playing:false, score:0, target:20, lives:3, time:30, speed:1, over:false };
+
+const startScreen=qs('#startScreen'), gameScreen=qs('#gameScreen'), finalScreen=qs('#finalScreen'), failScreen=qs('#failScreen');
+const playArea=qs('#playArea'), bucket=qs('#bucket'), fillBar=qs('#bucket .fill');
+const timerTxt=qs('#timer'), livesTxt=qs('#lives'), scoreTxt=qs('#score'), targetTxt=qs('#target');
+const music=qs('#bgMusic'), confettiCanvas=qs('#confetti-holder');
+
+let spawnerId, loopId, timerId;
+
+/* ========== INTRO FLOAT HEARTS ========== */
+(function introHearts(n=20){
+  for(let i=0;i<n;i++){
+    const h=document.createElement('span'); h.className='float-heart';
+    const size=10+Math.random()*14; h.style.width=h.style.height=size+'px';
+    h.style.left=Math.random()*100+'%'; h.style.animationDuration=4+Math.random()*4+'s'; h.style.animationDelay=Math.random()*4+'s';
+    startScreen.appendChild(h);
+  }
+})();
+
+/* ========== START / RESTART ========== */
+qs('#startBtn').addEventListener('click', beginGame);
+qs('#retry').addEventListener('click', beginGame);
+qs('#playAgain').addEventListener('click', beginGame);
+qs('#share').addEventListener('click', async () => {
+  if(navigator.share){
+    try{ await navigator.share({title:document.title, text:"Catch my heart 💖", url:location.href}); }catch{}
+  }else{ alert("Copy the link from your browser’s address bar to share ❤️"); }
+});
+
+function swapScreen(showEl){
+  [startScreen,gameScreen,finalScreen,failScreen].forEach(el=>{
+    if(el===showEl){ el.classList.add('show'); el.classList.remove('hide'); }
+    else{ el.classList.remove('show'); el.classList.add('hide'); }
+  });
+}
+
+function beginGame(){
+  // reset state
+  Object.assign(STATE,{playing:true,score:0,lives:3,time:30,speed:1,over:false});
+  scoreTxt.textContent=STATE.score; livesTxt.textContent=STATE.lives; timerTxt.textContent=STATE.time; targetTxt.textContent=STATE.target;
+  fillBar.style.height='0';
+  $$ ('.faller').forEach(n=>n.remove());
+  swapScreen(gameScreen);
+  music.play().catch(()=>{ /* ignored if user muted */ });
+
+  clearInterval(spawnerId); clearInterval(timerId); cancelAnimationFrame(loopId);
+
+  spawnFallers();
+  startTimer();
+  loop();
+}
+
+/* ========== SPAWNING ========== */
+function spawnFallers(){
+  spawnerId=setInterval(()=>{
+    // choose type (bomb 18%, gold 15%, normal rest)
+    const r=Math.random(); let cls='heart';
+    if(r<0.18) cls='bomb'; else if(r<0.33) cls='gHeart';
+    createFaller(cls);
+  }, 480);
+}
+
+function createFaller(cls){
+  const el=document.createElement('div'); el.className=`faller ${cls}`;
+  el.style.left=Math.random()*(innerWidth-30)+'px';
+  el.dataset.speed=(2+Math.random()*3)*STATE.speed;
+  el.dataset.dx=(Math.random()*1.2-0.6); // sway
+  el.style.top='-30px';
+  playArea.appendChild(el);
+}
+
+/* ========== TIMER & RAMP ========== */
+function startTimer(){
+  timerId=setInterval(()=>{
+    STATE.time--;
+    if(STATE.time%6===0) STATE.speed+=0.25; // ramp every 6s
+    if(STATE.time<=0){ gameOver(false); }
+    timerTxt.textContent=STATE.time;
+  },1000);
+}
+
+/* ========== MAIN LOOP ========== */
+function loop(){
+  loopId=requestAnimationFrame(loop);
+  if(!STATE.playing) return;
+
+  const bRect=bucket.getBoundingClientRect();
+  $$('.faller').forEach(el=>{
+    // move
+    const v=parseFloat(el.dataset.speed)||3;
+    const dx=parseFloat(el.dataset.dx)||0;
+    el.style.top=(parseFloat(el.style.top)+v)+'px';
+    const newLeft=(parseFloat(el.style.left)+dx);
+    el.style.left=Math.max(0,Math.min(innerWidth-26,newLeft))+'px';
+
+    const r=el.getBoundingClientRect();
+    // catch?
+    if(r.bottom>bRect.top+8 && r.left<bRect.right-8 && r.right>bRect.left+8){
+      handleCatch(el);
+      el.remove();
+    }else if(r.top>innerHeight){ el.remove(); }
+  });
+}
+
+/* ========== CATCH LOGIC ========== */
+function handleCatch(el){
+  if(el.classList.contains('bomb')){
+    if(--STATE.lives<0) STATE.lives=0;
+    livesTxt.textContent=STATE.lives;
+    shake(bucket);
+    if(STATE.lives<=0){ gameOver(false); }
+  }else{
+    const gain = el.classList.contains('gHeart') ? 3 : 1;
+    STATE.score += gain;
+    scoreTxt.textContent = STATE.score;
+    const pct = Math.min(STATE.score/STATE.target,1);
+    fillBar.style.height = (pct*78)+'%';
+    if(STATE.score>=STATE.target){ gameOver(true); }
+  }
+}
+
+/* ========== END STATES ========== */
+function gameOver(win){
+  if(STATE.over) return; STATE.over=true;
+  STATE.playing=false;
+  clearInterval(spawnerId); clearInterval(timerId); cancelAnimationFrame(loopId);
+  $$('.faller').forEach(n=>n.remove());
+  if(win){
+    swapScreen(finalScreen);
+    heartRain(finalScreen, 120);
+    confettiBurst();
+  }else{
+    swapScreen(failScreen);
+  }
+}
+
+/* ========== CONFETTI & HEART RAIN ========== */
+function confettiBurst(){
+  const confetti = window.confetti.create(confettiCanvas,{resize:true,useWorker:true});
+  confetti({particleCount:180, spread:90});
+  confetti({particleCount:140, spread:120, scalar:.9});
+}
+function heartRain(container,max=100){
+  let count=0;
+  const i=setInterval(()=>{
+    if(count++>=max){ clearInterval(i); return; }
+    const h=document.createElement('span'); h.className='float-heart';
+    const s=8+Math.random()*10; h.style.width=h.style.height=s+'px';
+    h.style.left=Math.random()*100+'%'; h.style.animationDuration=3.5+Math.random()*3+'s'; h.style.animationDelay='0s';
+    container.appendChild(h);
+  },110);
+}
+
+/* ========== BUCKET CONTROL ========== */
+function setBucketX(x){
+  const half = bucket.getBoundingClientRect().width/2;
+  const clamped = Math.max(half, Math.min(innerWidth-half, x));
+  bucket.style.left = clamped + 'px';
+}
+addEventListener('mousemove', e=> STATE.playing && setBucketX(e.clientX));
+addEventListener('touchmove', e=>{ if(STATE.playing){ setBucketX(e.touches[0].clientX); } }, {passive:true});
+addEventListener('keydown', e=>{
+  if(!STATE.playing) return;
+  const step = Math.max(12, innerWidth*0.03);
+  const rect=bucket.getBoundingClientRect();
+  if(e.key==='ArrowLeft')  setBucketX(rect.left - step);
+  if(e.key==='ArrowRight') setBucketX(rect.left + step);
+});
+
+/* keep bucket in bounds on resize */
+addEventListener('resize', ()=>{ const rect=bucket.getBoundingClientRect(); setBucketX(rect.left) });
+
+/* little shake when hit by bomb */
+function shake(el){
+  el.animate([{transform:'translateX(-50%) translateY(0)'},
+              {transform:'translateX(-50%) translateY(-3px)'},
+              {transform:'translateX(-50%) translateY(3px)'},
+              {transform:'translateX(-50%) translateY(0)'}],
+              {duration:260,iterations:1});
+}
+</script>
+</body>
+</html>
